@@ -1,0 +1,3 @@
+#!/bin/sh
+ls
+npm run lint && bash .husky/prettify

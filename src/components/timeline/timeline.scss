@@ -1,0 +1,50 @@
+.container {
+  @apply relative overflow-y-scroll flex flex-col gap-4 flex-1;
+
+  &::-webkit-scrollbar {
+    -webkit-appearance: none;
+    width: 10px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 4px;
+    background-color: rgba(0, 0, 0, 0);
+    -webkit-box-shadow: 0 0 1px rgba(255, 255, 255, 0);
+  }
+
+  &:hover {
+    &::-webkit-scrollbar {
+      -webkit-appearance: none;
+      width: 10px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border-radius: 4px;
+      background-color: rgba(0, 0, 0, 0.5);
+      -webkit-box-shadow: 0 0 1px rgba(255, 255, 255, 0.5);
+    }
+  }
+}
+
+.timeline {
+  @apply float-right w-full clear-both justify-between flex;
+
+  &__marker {
+    @apply z-40 p-2 relative min-w-[110px];
+  }
+
+  &__marker::after {
+    @apply bg-light-slate w-[2px] left-[50%] absolute -ml-[1px] h-[90%];
+    content: '';
+  }
+
+  &__content {
+    @apply flex-1 px-4 rounded-sm flex;
+  }
+
+  &:last-child {
+    .timeline__marker::after {
+      @apply w-0;
+    }
+  }
+}

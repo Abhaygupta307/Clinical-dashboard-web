@@ -1,0 +1,150 @@
+import { decrypt, encrypt } from '@/libs/utils'
+import { NextRequest, NextResponse } from 'next/server'
+export default function middleware(req: NextRequest, res: NextResponse) {
+  const forwardedHost =
+    (req.headers.get('x-forwarded-proto') || 'https') +
+    '://' +
+    req.headers.get('x-forwarded-host')
+  const env = process.env.NEXT_PUBLIC_SERVER_ENV || 'development'
+  const path = req.nextUrl.pathname
+  const forwardedParams = req.url.split('?')
+  const param = req.nextUrl.searchParams
+  const encounterId = req.cookies.get('athena_encounter_id')?.value
+  const fromAthena = req.nextUrl.searchParams.get('fromathena')
+  const token = req.cookies.get(`sf_access_token:${env}`)?.value
+  const orgId = req.cookies.get(`sf_org_id:${env}`)?.value
+  const athenaPatientId = req.cookies.get('athena_patient_id')?.value
+  const launch = req.cookies.get('launch')?.value
+  const paramLaunch = req.nextUrl.searchParams.get('launch')
+
+  if (path == '/force') {
+    if (!param.get('view') && encounterId && fromAthena) {
+      return NextResponse.redirect(
+        forwardedHost +
+          '/force' +
+          (forwardedParams[1]
+            ? `?${forwardedParams[1]}&view=visit-guide`
+            : '?view=visit-guide')
+      )
+    }
+
+    if (!param.get('view')) {
+      return NextResponse.redirect(
+        forwardedHost +
+          '/force' +
+          (forwardedParams[1]
+            ? `?${forwardedParams[1]}&view=dashboard`
+            : '?view=dashboard')
+      )
+    }
+
+    if (token) {
+      if (!orgId)
+        return NextResponse.redirect(
+          forwardedHost +
+            '/force/auth' +
+            (forwardedParams[1] ? `?${forwardedParams[1]}` : '') || ''
+        )
+
+      if (
+        decrypt(process.env.APP_SECRET || 'default_secret', orgId || '') ==
+        process.env.SF_ORG_ID
+      ) {
+        const r = NextResponse.next()
+        // if (!fromAthena) {
+        //   r.cookies.delete('access_token')
+        //   r.cookies.delete('athena_encounter_id')
+        // }
+        r.cookies.set(
+          'patient_id',
+          encrypt(
+            process.env.APP_SECRET || 'default_secret',
+            req.nextUrl.searchParams.get('patientId') || ''
+          ) ||
+            athenaPatientId ||
+            '',
+          {
+            httpOnly: true,
+            sameSite: 'none',
+            path: '/',
+            secure: true,
+            maxAge: 3600,
+          }
+        )
+        // }
+        return r
+      }
+    }
+
+    return NextResponse.redirect(
+      req.nextUrl.origin +
+        '/auth' +
+        (forwardedParams[1]
+          ? `?${forwardedParams[1]}&provider=sf`
+          : '?provider=sf')
+    )
+  }
+
+  const r = NextResponse.next()
+  console.log(orgId, 'roasda', r)
+  r.cookies.set(
+    'patient_id',
+    encrypt(
+      process.env.APP_SECRET || 'default_secret',
+      req.nextUrl.searchParams.get('patientId') || ''
+    ) ||
+      athenaPatientId ||
+      '',
+    {
+      httpOnly: true,
+      sameSite: 'none',
+      path: '/',
+      secure: true,
+      maxAge: 3600,
+    }
+  )
+
+  return r
+
+  // const token = req.cookies.get('access_token')?.value
+  // const launch = req.cookies.get('launch')?.value
+  // const paramLaunch = req.nextUrl.searchParams.get('launch')
+  // if (token && !paramLaunch) {
+  //   if (!param.get('view') && encounterId) {
+  //     return NextResponse.redirect(
+  //       forwardedHost +
+  //         '/' +
+  //         (forwardedParams[1]
+  //           ? `?${forwardedParams[1]}&view=visit-guide`
+  //           : '?view=visit-guide')
+  //     )
+  //   }
+  //   const r = NextResponse.next()
+  //   if (req.nextUrl.searchParams.get('patientId')) {
+  //     r.cookies.set(
+  //       'patient_id',
+  //       encrypt(
+  //         process.env.APP_SECRET || 'default_secret',
+  //         req.nextUrl.searchParams.get('patientId') || ''
+  //       ),
+  //       {
+  //         httpOnly: true,
+  //         sameSite: 'none',
+  //         path: '/',
+  //         secure: true,
+  //         maxAge: 3600,
+  //       }
+  //     )
+  //   }
+  //   return r
+  // }
+  // return NextResponse.redirect(
+  //   req.nextUrl.origin +
+  //     '/api/auth-athena' +
+  //     (forwardedParams[1] ? `?${forwardedParams[1]}` : '')
+  // )
+}
+
+export const config = {
+  matcher: ['/', '/force', '/new/:path*', '/new'],
+}

@@ -1,0 +1,26 @@
+trigger: none
+
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: devops-tools
+      ref: main
+
+pool:
+  name: Azure Pipelines
+
+stages:
+  - template: pipeline-templates/node-webapp-stages1.yml@templates
+    parameters:
+      appName: clinical-dashboard
+      appType: webAppLinux
+      nodeVersion: '20.x'
+      azureSubscriptions:
+        dev:  'MGH-AZ-SUB-DEV-02-ASC-2'
+        uat:  'MGH-AZ-SUB-UAT-02-ASC-2'
+        prod: 'MGH-AZ-SUB-PROD-02-ASC-2'
+      webAppNames:
+        dev:  clinical-dashboard-dev
+        uat:  clinical-dashboard-uat
+        prod: clinical-dashboard

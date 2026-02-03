@@ -1,0 +1,7 @@
+{
+  "trailingComma": "es5",
+  "jsxSingleQuote": false,
+  "tabWidth": 2,
+  "semi": false,
+  "singleQuote": true
+}

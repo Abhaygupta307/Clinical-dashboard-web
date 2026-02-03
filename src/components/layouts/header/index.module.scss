@@ -1,0 +1,7 @@
+.container {
+  @apply bg-white shadow-sm shadow-gray-300 overflow-hidden fixed w-full z-20;
+}
+
+.logo {
+  @apply dark:fill-white;
+}
